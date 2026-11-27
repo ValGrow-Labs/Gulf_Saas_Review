@@ -87,11 +87,52 @@ const tones = [
   },
 ] as const;
 
+const categoriesPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Software Categories for Gulf Businesses",
+  description:
+    "Browse software categories tailored for Middle Eastern enterprises, startups, and SMBs: Accounting, CRM, HR & Payroll, ERP, Project Management, and E-commerce.",
+  url: "https://gulfsaasreview.com/categories",
+  publisher: {
+    "@type": "Organization",
+    name: "Gulf SaaS Review",
+    url: "https://gulfsaasreview.com",
+  },
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: "https://gulfsaasreview.com",
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Categories",
+      item: "https://gulfsaasreview.com/categories",
+    },
+  ],
+};
+
 export default function CategoriesPage() {
   const tracked = categories.reduce((sum, c) => sum + c.count, 0);
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(categoriesPageSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       {/* ------------------------------------------------ Hero */}
       <section className="wrap pt-10 pb-14 lg:pt-16 lg:pb-20">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">

@@ -47,6 +47,39 @@ function ArticleDate({ date, iso }: { date: string; iso?: string }) {
   return iso ? <time dateTime={iso}>{date}</time> : <span>{date}</span>;
 }
 
+const articlesPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Buyer Guides for Gulf Business Software",
+  description:
+    "Long-form buyer guides on ZATCA Phase 2, UAE VAT and corporate tax, WPS payroll and software selection for businesses in Saudi Arabia, the UAE and the GCC.",
+  url: "https://gulfsaasreview.com/articles",
+  publisher: {
+    "@type": "Organization",
+    name: "Gulf SaaS Review",
+    url: "https://gulfsaasreview.com",
+  },
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: "https://gulfsaasreview.com",
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Buyer Guides",
+      item: "https://gulfsaasreview.com/articles",
+    },
+  ],
+};
+
 export default function ArticlesPage() {
   const [lead, ...rest] = articles;
   const topics = Array.from(new Set(articles.map((a) => a.category)));
@@ -56,6 +89,14 @@ export default function ArticlesPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articlesPageSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       {/* ============================================================ HEADER — sand band */}
       <header className="bg-sand">
         <div className="wrap grid grid-cols-1 gap-10 pt-12 pb-12 lg:grid-cols-12 lg:items-end lg:pt-16 lg:pb-16">

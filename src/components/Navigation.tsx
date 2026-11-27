@@ -201,12 +201,12 @@ export default function Navigation() {
           >
             Gulf SaaS <span className="text-sand">Review</span>
           </Link>
-          <ul className="-mx-1 flex flex-1 items-center gap-1 overflow-x-auto scrollbar-none text-[0.9rem] font-semibold">
+          <ul className="-mx-1 flex flex-1 items-center gap-1 overflow-x-auto scrollbar-none text-[0.9rem] font-semibold py-1">
             <li>
               <Link
                 href="/"
                 aria-current={pathname === "/" ? "page" : undefined}
-                className={`block whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${
+                className={`inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors ${
                   pathname === "/" ? "bg-sand text-ink" : "hover:bg-white/15"
                 }`}
               >
@@ -217,7 +217,7 @@ export default function Navigation() {
               <Link
                 href="/news"
                 aria-current={isActive("/news") ? "page" : undefined}
-                className={`block whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${
+                className={`inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors ${
                   isActive("/news") ? "bg-sand text-ink" : "hover:bg-white/15"
                 }`}
               >
@@ -228,7 +228,7 @@ export default function Navigation() {
               <li key={sec.slug}>
                 <Link
                   href={`/news?section=${sec.slug}`}
-                  className="block whitespace-nowrap rounded-full px-3 py-1.5 text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+                  className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full px-3.5 py-1.5 text-white/85 transition-colors hover:bg-white/15 hover:text-white"
                 >
                   {sec.label}
                 </Link>
@@ -242,7 +242,7 @@ export default function Navigation() {
                   <Link
                     href={l.href}
                     aria-current={active ? "page" : undefined}
-                    className={`block whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${
+                    className={`inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors ${
                       active ? "bg-sand text-ink" : "hover:bg-white/15"
                     }`}
                   >

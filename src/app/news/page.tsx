@@ -179,8 +179,48 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
           ? `أخبار ${arabicCountry[country]}`
           : "أخبار الخليج";
 
+  const newsPageSchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: title,
+    description: "Reporting on business software, cloud, FinTech and policy across Saudi Arabia, the UAE, Qatar, Kuwait, Bahrain and Oman.",
+    url: "https://gulfsaasreview.com/news",
+    publisher: {
+      "@type": "NewsMediaOrganization",
+      name: "Gulf SaaS Review",
+      url: "https://gulfsaasreview.com",
+    },
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: "https://gulfsaasreview.com",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "News",
+        item: "https://gulfsaasreview.com/news",
+      },
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(newsPageSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       {/* ============================================================ HEADER + FILTERS — terracotta band, bilingual */}
       <header className="relative overflow-hidden border-t-[3px] border-sand bg-terracotta text-white">
         {/* Sadu diamond lattice watermark */}

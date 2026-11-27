@@ -102,7 +102,7 @@ export default async function FrontPage() {
       <h1 className="sr-only">Gulf SaaS Review — business software and technology news from the Gulf</h1>
 
       {/* ================================================== BREAKING TICKER */}
-      <div className="border-b-[1.5px] border-rule bg-sand-soft">
+      <div role="region" aria-label="Gulf technology briefing updates" className="border-b-[1.5px] border-rule bg-sand-soft">
         <div className="wrap flex h-11 items-center gap-4 overflow-hidden">
           <span className="flex shrink-0 items-center gap-2 font-mono text-[0.68rem] font-bold uppercase tracking-[0.08em] text-terracotta">
             <span className="relative flex h-2 w-2">

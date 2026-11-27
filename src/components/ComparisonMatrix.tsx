@@ -424,10 +424,18 @@ export default function ComparisonMatrix({
 
       {/* ------------------------------------------------ Table */}
       {n >= 2 && (
-        <p className="num mt-8 text-[0.72rem] text-ink-3 sm:hidden">Scroll sideways to see each product →</p>
+        <p className="num mt-8 text-[0.72rem] text-ink-3 sm:hidden" aria-hidden="true">
+          Scroll sideways to see each product →
+        </p>
       )}
       {n >= 2 && (
-        <div id="comparison-table" className="mt-4 overflow-x-auto rounded-[28px] border-[1.5px] border-rule bg-surface sm:mt-8 scroll-mt-24">
+        <div
+          id="comparison-table"
+          tabIndex={0}
+          role="region"
+          aria-label="Side-by-side product comparison matrix"
+          className="mt-4 overflow-x-auto rounded-[28px] border-[1.5px] border-rule bg-surface sm:mt-8 scroll-mt-24 focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+        >
           <table className={`w-full border-collapse text-left ${n === 3 ? "min-w-[900px]" : "min-w-[640px]"}`}>
             <caption className="sr-only">
               {active.map((p) => p.name).join(" compared with ")}. Values marked Best lead their row.

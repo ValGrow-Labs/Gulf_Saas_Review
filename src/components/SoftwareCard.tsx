@@ -63,7 +63,8 @@ export default function SoftwareCard({ software }: SoftwareCardProps) {
           type="button"
           onClick={toggleCompare}
           aria-pressed={compared}
-          className={`relative z-10 inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[0.84rem] font-semibold transition-colors ${
+          aria-label={compared ? `Remove ${software.name} from comparison` : `Add ${software.name} to comparison`}
+          className={`relative z-10 inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-[0.84rem] font-semibold transition-colors ${
             compared ? "bg-terracotta text-white" : "bg-paper-2 text-ink hover:bg-sand-soft"
           }`}
         >

@@ -39,6 +39,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  viewportFit: "cover",
   themeColor: "#FFFCF6",
 };
 
@@ -133,6 +134,14 @@ export default async function RootLayout({
       publisher: {
         "@id": "https://gulfsaasreview.com/#organization",
       },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: "https://gulfsaasreview.com/reviews?q={search_term_string}",
+        },
+        "query-input": "required name=search_term_string",
+      },
     },
   ];
 
@@ -143,6 +152,8 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
     >
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(globalSchemas) }}

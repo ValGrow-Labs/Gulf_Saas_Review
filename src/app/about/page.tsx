@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { softwares } from "@/data/software";
+import { getAllSoftware } from "@/lib/software-store";
 import { comparisons } from "@/data/comparisons";
 import { categories } from "@/data/categories";
 import { articles } from "@/data/articles";
@@ -75,7 +75,8 @@ const dimensions = [
 
 const tagTone = ["tag-accent", "tag-teal", "tag-sand"];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const softwares = await getAllSoftware();
   const figures = [
     { k: "Products reviewed", v: String(softwares.length) },
     { k: "Comparisons", v: String(comparisons.length) },

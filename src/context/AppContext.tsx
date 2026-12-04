@@ -1,10 +1,12 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { softwares } from "@/data/software";
+import { softwares as staticSoftwares } from "@/data/software";
 import { Software } from "@/types";
 
 interface AppContextType {
+  softwares: Software[];
+
   // Compare State
   compareSlugs: string[];
   addToCompare: (slug: string) => boolean;
@@ -23,7 +25,13 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
+export function AppProvider({
+  children,
+  softwares = staticSoftwares,
+}: {
+  children: React.ReactNode;
+  softwares?: Software[];
+}) {
   const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
   const [isCompareTrayOpen, setIsCompareTrayOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -102,6 +110,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
     <AppContext.Provider
       value={{
+        softwares,
         compareSlugs,
         addToCompare,
         removeFromCompare,

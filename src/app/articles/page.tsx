@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { articles } from "@/data/articles";
-import { softwares } from "@/data/software";
+import { getAllSoftware } from "@/lib/software-store";
 import { comparisons } from "@/data/comparisons";
 import Sadu from "@/components/Sadu";
 import { pad2 } from "@/lib/format";
@@ -80,7 +80,8 @@ const breadcrumbSchema = {
   ],
 };
 
-export default function ArticlesPage() {
+export default async function ArticlesPage() {
+  const softwares = await getAllSoftware();
   const [lead, ...rest] = articles;
   const topics = Array.from(new Set(articles.map((a) => a.category)));
   const byDate = [...articles].sort(

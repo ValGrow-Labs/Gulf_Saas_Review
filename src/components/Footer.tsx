@@ -24,6 +24,7 @@ const columns = [
       { label: "About & method", href: "/about" },
       { label: "Submit a product", href: "/contact?type=vendor" },
       { label: "Contact", href: "/contact" },
+      { label: "Admin dashboard", href: "/admin" },
     ],
   },
 ];

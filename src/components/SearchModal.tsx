@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
-import { softwares } from "@/data/software";
 import { sectionLabel, shortDate } from "@/lib/news";
 import type { NewsArticle } from "@/types";
 
@@ -28,7 +27,7 @@ export default function SearchModal({ stories = [] }: { stories?: SearchStory[] 
 }
 
 function SearchPalette({ stories }: { stories: SearchStory[] }) {
-  const { closeSearch } = useApp();
+  const { closeSearch, softwares } = useApp();
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
@@ -61,7 +60,7 @@ function SearchPalette({ stories }: { stories: SearchStory[] }) {
         s.arabicSupport.toLowerCase().includes(cleanQuery)
       );
     });
-  }, [cleanQuery, activeCategory]);
+  }, [cleanQuery, activeCategory, softwares]);
 
   const matchingStories = useMemo(() => {
     if (!cleanQuery || activeCategory !== "all") return [];

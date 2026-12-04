@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { articles } from "@/data/articles";
 import { categories } from "@/data/categories";
 import { comparisons } from "@/data/comparisons";
-import { softwares } from "@/data/software";
+import { getAllSoftware } from "@/lib/software-store";
 import { getPublishedStories } from "@/lib/news-store";
 import { SITE_URL } from "@/lib/site";
 
@@ -13,7 +13,7 @@ function parseValidDate(value?: string): Date | undefined {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const publishedStories = await getPublishedStories();
+  const [publishedStories, softwares] = await Promise.all([getPublishedStories(), getAllSoftware()]);
   const entries = new Map<string, MetadataRoute.Sitemap[number]>();
 
   const add = (

@@ -4,7 +4,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { articles, articleLookup } from "@/data/articles";
-import { softwares, softwareLookup } from "@/data/software";
+import { getAllSoftware, getSoftwareLookup } from "@/lib/software-store";
 import ShareButtons from "@/components/ShareButtons";
 import SoftwareCard from "@/components/SoftwareCard";
 import Monogram from "@/components/Monogram";
@@ -91,6 +91,7 @@ export default async function ArticleDetailPage({
     notFound();
   }
 
+  const [softwares, softwareLookup] = await Promise.all([getAllSoftware(), getSoftwareLookup()]);
   const relatedArticles = articles.filter((a) => a.slug !== article.slug).slice(0, 3);
 
   const mentionedSoftwares = (article.relatedSoftwareSlugs || [])

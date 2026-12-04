@@ -1,7 +1,7 @@
 /** Server-only option lists for the CMS editor. */
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { softwares } from "@/data/software";
+import { getAllSoftware } from "@/lib/software-store";
 import { newsSections, newsCountries } from "@/lib/news";
 import { readStories, UPLOAD_DIR } from "@/lib/news-store";
 
@@ -22,7 +22,10 @@ export const countryOptions = [
   { value: "gcc", label: "GCC Regional" },
 ];
 
-export const softwareOptions = softwares.map((s) => ({ value: s.slug, label: s.name }));
+export async function listSoftwareOptions() {
+  const items = await getAllSoftware();
+  return items.map((s) => ({ value: s.slug, label: s.name }));
+}
 
 export const IMAGE_EXT = /\.(jpe?g|png|webp)$/i;
 

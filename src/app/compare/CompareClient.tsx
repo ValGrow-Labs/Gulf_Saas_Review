@@ -3,13 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { softwares } from "@/data/software";
+import { useApp } from "@/context/AppContext";
 import { comparisons } from "@/data/comparisons";
 import ComparisonMatrix from "@/components/ComparisonMatrix";
 import Monogram from "@/components/Monogram";
 import Sadu from "@/components/Sadu";
-
-const find = (slug: string | null) => (slug ? softwares.find((s) => s.slug === slug) ?? null : null);
 
 const C = {
   paper: "#FFFCF6",
@@ -20,6 +18,8 @@ const C = {
 
 export default function CompareClient() {
   const searchParams = useSearchParams();
+  const { softwares } = useApp();
+  const find = (slug: string | null) => (slug ? softwares.find((s) => s.slug === slug) ?? null : null);
 
   const hasAnyParams = searchParams.has("a") || searchParams.has("b") || searchParams.has("c");
 

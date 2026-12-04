@@ -10,7 +10,7 @@ import { readStories, writeStories, UPLOAD_DIR, type StoredStory } from "@/lib/n
 import {
   categoryLabels,
   countryOptions,
-  softwareOptions,
+  listSoftwareOptions,
   listImages,
   listAuthors,
   listAvatars,
@@ -122,7 +122,7 @@ export async function saveStoryAction(_prev: StoryFormState, formData: FormData)
     .map((t) => t.trim())
     .filter(Boolean)
     .slice(0, 8);
-  const validSoftware = new Set(softwareOptions.map((o) => o.value));
+  const validSoftware = new Set((await listSoftwareOptions()).map((o) => o.value));
   const relatedSoftwareSlugs = formData
     .getAll("relatedSoftwareSlugs")
     .map(String)

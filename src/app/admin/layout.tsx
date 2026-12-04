@@ -6,7 +6,7 @@ import { isAdmin } from "@/lib/admin-auth";
 import { logoutAction } from "./actions";
 
 export const metadata: Metadata = {
-  title: "CMS",
+  title: "Admin Dashboard",
   robots: { index: false, follow: false },
 };
 
@@ -22,17 +22,23 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <span className="font-display text-[1.05rem] font-extrabold tracking-[-0.04em]">
               Gulf SaaS <span className="text-sand">Review</span>
             </span>
-            <span className="rounded-full bg-white/12 px-2 py-0.5 font-mono text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-sand">
-              CMS
+            <span className="rounded-full bg-white/12 px-2.5 py-0.5 font-mono text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-sand">
+              Admin
             </span>
           </Link>
           {loggedIn && (
-            <nav aria-label="Admin" className="flex items-center gap-1 text-[0.88rem] font-semibold">
+            <nav aria-label="Admin" className="flex flex-wrap items-center gap-1 text-[0.88rem] font-semibold">
               <Link href="/admin/stories" className="rounded-full px-3 py-1.5 hover:bg-white/10">
                 Stories
               </Link>
+              <Link href="/admin/reviews" className="rounded-full px-3 py-1.5 hover:bg-white/10">
+                Software reviews
+              </Link>
               <Link href="/admin/stories/new" className="rounded-full bg-sand px-3.5 py-1.5 text-ink hover:bg-[#F6DFB4]">
                 + New story
+              </Link>
+              <Link href="/admin/reviews/new" className="rounded-full bg-terracotta px-3.5 py-1.5 text-white hover:bg-terracotta-deep">
+                + Add review
               </Link>
               <Link href="/" target="_blank" className="hidden rounded-full px-3 py-1.5 hover:bg-white/10 sm:inline">
                 View site ↗

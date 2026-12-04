@@ -2,7 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { softwares } from "@/data/software";
+import { getAllSoftware } from "@/lib/software-store";
 import { comparisons } from "@/data/comparisons";
 import { articles } from "@/data/articles";
 import type { NewsArticle } from "@/types";
@@ -74,7 +74,7 @@ function ModuleTitle({ id, children, href, link }: { id: string; children: React
 }
 
 export default async function FrontPage() {
-  const { latestNews, leadStory, mostRead } = await getNewsFeed();
+  const [{ latestNews, leadStory, mostRead }, softwares] = await Promise.all([getNewsFeed(), getAllSoftware()]);
   if (!leadStory) {
     return (
       <section className="wrap py-24 text-center">

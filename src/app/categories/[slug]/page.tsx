@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { categories, categoryLookup } from "@/data/categories";
-import { softwares, softwareLookup } from "@/data/software";
+import { getAllSoftware, getSoftwareLookup } from "@/lib/software-store";
 import { comparisons } from "@/data/comparisons";
 import SoftwareCard from "@/components/SoftwareCard";
 import Monogram from "@/components/Monogram";
@@ -84,6 +84,7 @@ export default async function CategoryDetailPage({
   }
 
   // Products filed in this category, plus the ones we list as popular for it — best score first.
+  const [softwares, softwareLookup] = await Promise.all([getAllSoftware(), getSoftwareLookup()]);
   const matchingSoftware = softwares
     .filter((s) => s.category === category.id || category.popularSoftwareSlugs.includes(s.slug))
     .sort((a, b) => b.verdict.score - a.verdict.score);

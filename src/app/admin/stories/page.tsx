@@ -2,7 +2,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { requireAdmin } from "@/lib/admin-auth";
 import { readStories, byNewest } from "@/lib/news-store";
+import { getAllSoftware } from "@/lib/software-store";
 import { sectionLabel, countryLabel, shortDate, newsSections } from "@/lib/news";
+import { articles } from "@/data/articles";
 import { setStatusAction } from "../actions";
 
 type SP = Promise<{ [k: string]: string | string[] | undefined }>;
@@ -21,7 +23,8 @@ export default async function StoriesAdmin({ searchParams }: { searchParams: SP 
   const status = one(sp.status);
   const section = one(sp.section);
 
-  const all = (await readStories()).sort(byNewest);
+  const [rawStories, allSoftware] = await Promise.all([readStories(), getAllSoftware()]);
+  const all = rawStories.sort(byNewest);
   const counts = {
     all: all.length,
     published: all.filter((s) => s.status === "published").length,
@@ -58,15 +61,61 @@ export default async function StoriesAdmin({ searchParams }: { searchParams: SP 
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="display text-[2.2rem]">Stories</h1>
+          <p className="kicker kicker-accent">Admin dashboard</p>
+          <h1 className="display mt-1 text-[2.2rem]">Editorial &amp; Content Overview</h1>
           <p className="mt-1 text-[0.9rem] text-ink-3">
-            {counts.published} published · {counts.draft} {counts.draft === 1 ? "draft" : "drafts"}
+            {counts.published} published · {counts.draft} {counts.draft === 1 ? "draft" : "drafts"} · {allSoftware.length} software reviews
           </p>
         </div>
-        <Link href="/admin/stories/new" className="btn btn-accent">
-          + New story
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/admin/reviews" className="btn btn-sm border-[1.5px] border-rule bg-surface hover:border-ink-3">
+            Manage reviews
+          </Link>
+          <Link href="/admin/reviews/new" className="btn btn-sm border-[1.5px] border-terracotta text-terracotta hover:bg-terracotta-soft">
+            + Add review
+          </Link>
+          <Link href="/admin/stories/new" className="btn btn-accent">
+            + New story
+          </Link>
+        </div>
       </div>
+
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Link
+          href="/admin/stories?status=published"
+          className="card p-4 transition-colors hover:border-teal"
+        >
+          <dt className="flex items-center justify-between font-mono text-[0.68rem] font-semibold uppercase tracking-[0.07em] text-ink-3">
+            <span>Published news</span>
+            {status === "published" && <span className="text-teal">Active</span>}
+          </dt>
+          <dd className="display mt-1 text-[2rem] text-teal">{counts.published}</dd>
+        </Link>
+        <Link
+          href="/admin/stories?status=draft"
+          className="card p-4 transition-colors hover:border-terracotta"
+        >
+          <dt className="flex items-center justify-between font-mono text-[0.68rem] font-semibold uppercase tracking-[0.07em] text-ink-3">
+            <span>Drafts</span>
+            {status === "draft" && <span className="text-terracotta">Active</span>}
+          </dt>
+          <dd className="display mt-1 text-[2rem] text-terracotta">{counts.draft}</dd>
+        </Link>
+        <Link
+          href="/admin/reviews"
+          className="group card p-4 transition-colors hover:border-terracotta"
+        >
+          <dt className="flex items-center justify-between font-mono text-[0.68rem] font-semibold uppercase tracking-[0.07em] text-ink-3">
+            <span>Software reviews</span>
+            <span className="text-terracotta group-hover:underline">Edit &amp; add →</span>
+          </dt>
+          <dd className="display mt-1 text-[2rem] text-ink">{allSoftware.length}</dd>
+        </Link>
+        <div className="card p-4">
+          <dt className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.07em] text-ink-3">Buyer guides</dt>
+          <dd className="display mt-1 text-[2rem] text-ink">{articles.length}</dd>
+        </div>
+      </dl>
 
       <div className="card flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-1.5">

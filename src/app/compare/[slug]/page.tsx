@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { comparisons, comparisonLookup } from "@/data/comparisons";
-import { softwareLookup } from "@/data/software";
+import { getSoftwareLookup } from "@/lib/software-store";
 import ComparisonMatrix from "@/components/ComparisonMatrix";
 import Monogram from "@/components/Monogram";
 import ScoreDial from "@/components/ScoreDial";
@@ -70,6 +70,7 @@ export default async function ComparisonDetailPage({
     notFound();
   }
 
+  const softwareLookup = await getSoftwareLookup();
   const productA = softwareLookup[comparison.productAId];
   const productB = softwareLookup[comparison.productBId];
 

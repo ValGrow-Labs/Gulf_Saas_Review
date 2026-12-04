@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { categories } from "@/data/categories";
-import { softwares } from "@/data/software";
+import { getAllSoftware } from "@/lib/software-store";
 import Monogram from "@/components/Monogram";
 import Sadu from "@/components/Sadu";
 import { pad2 } from "@/lib/format";
@@ -120,7 +120,8 @@ const breadcrumbSchema = {
   ],
 };
 
-export default function CategoriesPage() {
+export default async function CategoriesPage() {
+  const softwares = await getAllSoftware();
   const tracked = categories.reduce((sum, c) => sum + c.count, 0);
 
   return (

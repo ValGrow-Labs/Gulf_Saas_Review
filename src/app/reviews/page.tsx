@@ -1,6 +1,7 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import ReviewsClient from "./ReviewsClient";
+import { getAllSoftware } from "@/lib/software-store";
 
 export const metadata: Metadata = {
   title: "Independent Software Reviews for Saudi Arabia & UAE",
@@ -62,7 +63,8 @@ const breadcrumbSchema = {
   ],
 };
 
-export default function ReviewsPage() {
+export default async function ReviewsPage() {
+  const allSoftware = await getAllSoftware();
   return (
     <>
       <script
@@ -84,7 +86,7 @@ export default function ReviewsPage() {
           </section>
         }
       >
-        <ReviewsClient />
+        <ReviewsClient softwares={allSoftware} />
       </Suspense>
     </>
   );

@@ -2,17 +2,17 @@ import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { softwares } from "@/data/software";
+import { getAllSoftware, getSoftwareBySlug } from "@/lib/software-store";
 import SoftwareCard from "@/components/SoftwareCard";
 import Monogram from "@/components/Monogram";
 import ScoreDial from "@/components/ScoreDial";
 import Sadu from "@/components/Sadu";
 import { arabicLabel, billingSuffix, marketsLabel, pad2 } from "@/lib/format";
 
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  return softwares.map((s) => ({
+  return (await getAllSoftware()).map((s) => ({
     slug: s.slug,
   }));
 }
@@ -23,7 +23,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const software = softwares.find((s) => s.slug === slug);
+  const software = await getSoftwareBySlug(slug);
   if (!software) return { title: "Review not found" };
 
   const title = `${software.name} review: Gulf suitability, ZATCA and pricing`;
@@ -90,13 +90,14 @@ export default async function IndividualReviewPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const software = softwares.find((s) => s.slug === slug);
+  const allSoftware = await getAllSoftware();
+  const software = allSoftware.find((s) => s.slug === slug || s.id === slug);
 
   if (!software) {
     notFound();
   }
 
-  const similarProducts = softwares
+  const similarProducts = allSoftware
     .filter(
       (s) =>
         s.slug !== software.slug &&

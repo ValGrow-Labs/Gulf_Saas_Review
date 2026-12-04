@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import type { NewsArticle } from "@/types";
 import { getNewsFeed, getPublishedStories, getStoryBySlug } from "@/lib/news-store";
 import { isAdmin } from "@/lib/admin-auth";
-import { softwares, softwareLookup } from "@/data/software";
+import { getAllSoftware, getSoftwareLookup } from "@/lib/software-store";
 import { sectionLabel, countryLabel, shortDate, newsHref } from "@/lib/news";
 import ShareButtons from "@/components/ShareButtons";
 import Monogram from "@/components/Monogram";
@@ -125,7 +125,11 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ slug
   const { slug } = await params;
   const story = await loadVisibleStory(slug);
   if (!story) notFound();
-  const { latestNews, mostRead } = await getNewsFeed();
+  const [{ latestNews, mostRead }, softwares, softwareLookup] = await Promise.all([
+    getNewsFeed(),
+    getAllSoftware(),
+    getSoftwareLookup(),
+  ]);
   const isDraft = story.status !== "published";
 
   const section = sectionLabel(story.categorySlug);

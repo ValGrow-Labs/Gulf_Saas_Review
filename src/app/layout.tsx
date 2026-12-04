@@ -8,6 +8,7 @@ import CompareTray from "@/components/CompareTray";
 import SearchModal from "@/components/SearchModal";
 import SiteChrome from "@/components/SiteChrome";
 import { getPublishedStories } from "@/lib/news-store";
+import { getAllSoftware } from "@/lib/software-store";
 import { SITE_URL } from "@/lib/site";
 
 const bricolage = Bricolage_Grotesque({
@@ -109,7 +110,8 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const searchStories = (await getPublishedStories()).map(({ id, slug, title, excerpt, tags, categorySlug, isoDate, publishedDate }) => ({
+  const [publishedStories, allSoftware] = await Promise.all([getPublishedStories(), getAllSoftware()]);
+  const searchStories = publishedStories.map(({ id, slug, title, excerpt, tags, categorySlug, isoDate, publishedDate }) => ({
     id, slug, title, excerpt, tags, categorySlug, isoDate, publishedDate,
   }));
 
@@ -166,7 +168,7 @@ export default async function RootLayout({
         >
           Skip to content
         </a>
-        <AppProvider>
+        <AppProvider softwares={allSoftware}>
           <SiteChrome>
             <Navigation />
           </SiteChrome>

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Software } from "@/types";
-import { softwares } from "@/data/software";
+import { useApp } from "@/context/AppContext";
 import Monogram from "./Monogram";
 import ScoreDial from "./ScoreDial";
 import { arabicLabel, billingSuffix, countryShort } from "@/lib/format";
@@ -93,6 +93,7 @@ export default function ComparisonMatrix({
   curatedVerdict,
   syncUrl = false,
 }: ComparisonMatrixProps) {
+  const { softwares } = useApp();
   const [slots, setSlots] = useState<Slots>([initialProductA, initialProductB, initialProductC]);
 
   // Adjust state when incoming props change

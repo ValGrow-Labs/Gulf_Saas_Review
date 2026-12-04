@@ -1,8 +1,8 @@
 /**
- * Minimal password auth for the /admin CMS.
- * - Password comes from ADMIN_PASSWORD (.env.local). If unset, the admin is disabled.
+ * Minimal email & password auth for the /admin CMS.
+ * - Credentials come from ADMIN_EMAIL and ADMIN_PASSWORD (.env.local). If unset, the admin is disabled.
  * - Session = "<expiryMs>.<hmac>" in an httpOnly cookie, signed with ADMIN_SESSION_SECRET
- *   (falls back to the password). Changing either value logs everyone out.
+ *   (falls back to email + password). Changing credentials logs everyone out.
  * Server-only: import from Server Components, Server Actions and Route Handlers.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -12,11 +12,13 @@ import { redirect } from "next/navigation";
 const COOKIE = "gsr_admin";
 const MAX_AGE_S = 60 * 60 * 24 * 7; // 7 days
 
-export const adminConfigured = () => Boolean(process.env.ADMIN_PASSWORD);
+export const adminConfigured = () => Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD);
 
 function secret() {
-  const s = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD;
-  if (!s) throw new Error("ADMIN_PASSWORD is not set");
+  const s = process.env.ADMIN_SESSION_SECRET || `${process.env.ADMIN_EMAIL ?? ""}:${process.env.ADMIN_PASSWORD ?? ""}`;
+  if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
+    throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD must be set");
+  }
   return s;
 }
 
@@ -28,11 +30,16 @@ function safeEqual(a: string, b: string) {
   return ab.length === bb.length && timingSafeEqual(ab, bb);
 }
 
-export function passwordMatches(input: string) {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected) return false;
-  // Compare HMACs so the comparison is constant-time regardless of input length.
-  return safeEqual(sign(`pw:${input}`), sign(`pw:${expected}`));
+/** Constant-time verification of both email (case-insensitive) and password. */
+export function credentialsMatch(emailInput: string, passwordInput: string) {
+  const expectedEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const expectedPassword = process.env.ADMIN_PASSWORD;
+  if (!expectedEmail || !expectedPassword) return false;
+  const normalizedEmail = emailInput.trim().toLowerCase();
+  // Compare both HMACs without short-circuiting so timing does not leak which field failed.
+  const emailOk = safeEqual(sign(`em:${normalizedEmail}`), sign(`em:${expectedEmail}`));
+  const passwordOk = safeEqual(sign(`pw:${passwordInput}`), sign(`pw:${expectedPassword}`));
+  return emailOk && passwordOk;
 }
 
 export async function startSession() {

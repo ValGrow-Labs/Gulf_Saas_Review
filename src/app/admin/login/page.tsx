@@ -16,8 +16,9 @@ export default async function LoginPage() {
           <LoginForm />
         ) : (
           <div role="alert" className="mt-6 rounded-2xl bg-terracotta-soft p-4 text-[0.9rem] text-terracotta-deep">
-            The admin is switched off. Add <code className="font-mono">ADMIN_PASSWORD=…</code> to <code className="font-mono">.env.local</code>{" "}
-            in the project folder, then restart the dev server.
+            The admin is switched off. Add <code className="font-mono">ADMIN_EMAIL=…</code> and{" "}
+            <code className="font-mono">ADMIN_PASSWORD=…</code> to <code className="font-mono">.env.local</code> in the
+            project folder, then restart the dev server.
           </div>
         )}
       </div>

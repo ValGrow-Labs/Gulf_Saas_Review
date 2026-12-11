@@ -6,6 +6,10 @@ import { getAllSoftware } from "@/lib/software-store";
 import { getPublishedStories } from "@/lib/news-store";
 import { SITE_URL } from "@/lib/site";
 
+// The news entries include Central CMS articles when CENTRAL_CMS_URL is set, and those come and go
+// within days, so regenerate at most every 60 s like the pages (the sitemap is otherwise cached at build).
+export const revalidate = 60;
+
 function parseValidDate(value?: string): Date | undefined {
   if (!value) return undefined;
   const parsed = new Date(value);

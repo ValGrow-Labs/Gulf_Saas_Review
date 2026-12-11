@@ -28,7 +28,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 Set `CENTRAL_CMS_URL` (see `.env.example`), for example `CENTRAL_CMS_URL=https://cms.example.com`, to show the articles the Central CMS has published for this site (CMS slug `gulf-saas-review`) alongside the site's own stories:
 
-- They appear, newest first, on the home page and in `/news`, and each has a page at `/news/<slug>`. When a slug exists in both places, the site's own story wins.
+- **Where to set it:** in production, in the site's Coolify environment variables (the application's Environment Variables page, as a runtime variable), then redeploy. Locally, put it in `.env.local`.
+- They appear, newest first, on the home page and in `/news`, each has a page at `/news/<slug>` with this site's canonical URL and the same SEO metadata and JSON-LD as the site's own stories, and they are listed in `sitemap.xml`. When a slug exists in both places, the site's own story wins.
 - They never appear in `/admin` and are never written to `content/news.json`.
 - The variable is server-only. Unset, the site shows only its own stories. If the CMS is slow or down, pages wait at most about 3 seconds and fall back to the last good result, or to the site's own stories.
 - CMS categories map to news sections: Enterprise Software → Cloud & SaaS, Funding & Deals → FinTech, Product Launches → AI; anything else → Cloud & SaaS. A story is filed under a GCC country when its title or tags name exactly one, otherwise under GCC-wide. CMS articles use a bundled section photo, not a remote image.

@@ -132,6 +132,13 @@ function initials(name: string) {
   return (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase();
 }
 
+/**
+ * JSON for a `<script type="application/ld+json">`. The schemas carry story text, which for a Central
+ * CMS article comes from outside this site, so "<" is escaped (as the Next.js JSON-LD guide advises)
+ * and no title can close the script tag. The JSON parses to the same data.
+ */
+const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
+
 const dropCap =
   "first-letter:float-left first-letter:mt-[0.06em] first-letter:mr-3 first-letter:font-display first-letter:text-[4.4em] first-letter:font-bold first-letter:leading-[0.8] first-letter:text-terracotta";
 
@@ -218,11 +225,11 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ slug
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(newsArticleSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(newsArticleSchema) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }}
       />
       {isDraft && (
         <div role="status" className="bg-sand">

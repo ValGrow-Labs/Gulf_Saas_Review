@@ -146,8 +146,10 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
       : `${stories.length} ${stories.length === 1 ? "story" : "stories"}, most recent ${longDate(stories[0])}.`;
 
   // Front arrangement when unfiltered: lead + three secondaries, then everything else in the river.
-  const secondary = filtered ? [] : latestNews.filter((a) => a.id !== leadStory.id).slice(0, 3);
-  const topIds = new Set([leadStory.id, ...secondary.map((a) => a.id)]);
+  // With no published stories there is no lead, and the empty state below shows instead.
+  const showTop = !filtered && leadStory !== undefined;
+  const secondary = showTop ? latestNews.filter((a) => a.id !== leadStory.id).slice(0, 3) : [];
+  const topIds = new Set(showTop ? [leadStory.id, ...secondary.map((a) => a.id)] : []);
   const river = filtered ? stories : stories.filter((a) => !topIds.has(a.id));
   const arabicTitle =
     section && country
@@ -238,7 +240,7 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
       <Sadu from="#C24E2A" to="#FFFCF6" accent="#0E4B48" />
 
       {/* ============================================================ TOP STORIES (unfiltered only) */}
-      {!filtered && (
+      {showTop && (
         <section aria-labelledby="top-stories-title" className="wrap pt-7 pb-8">
           <h2 id="top-stories-title" className="sr-only">
             Top stories

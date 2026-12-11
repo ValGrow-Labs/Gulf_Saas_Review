@@ -3,7 +3,8 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { NewsArticle } from "@/types";
-import { getNewsFeed, getPublishedStories, getStoryBySlug } from "@/lib/news-store";
+import { getNewsFeed, getOwnPublishedStories, getStoryBySlug, type StoredStory } from "@/lib/news-store";
+import { getCmsStory, isCmsStory } from "@/lib/central-cms/stories";
 import { isAdmin } from "@/lib/admin-auth";
 import { softwares, softwareLookup } from "@/data/software";
 import { sectionLabel, countryLabel, shortDate, newsHref } from "@/lib/news";
@@ -11,22 +12,28 @@ import ShareButtons from "@/components/ShareButtons";
 import Monogram from "@/components/Monogram";
 import ScoreDial from "@/components/ScoreDial";
 import Sadu from "@/components/Sadu";
+import CmsArticleBody from "@/components/CmsArticleBody";
 import { pad2 } from "@/lib/format";
 
 // Stories published from the CMS after the build are rendered on first request.
+// Central CMS articles are always rendered on request: they expire after a few days.
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  return (await getPublishedStories()).map((a) => ({ slug: a.slug }));
+  return (await getOwnPublishedStories()).map((a) => ({ slug: a.slug }));
 }
 
-/** Published stories are public; drafts are visible only to a logged-in admin (preview). */
-async function loadVisibleStory(slug: string) {
+/**
+ * Published stories are public; drafts are visible only to a logged-in admin (preview).
+ * The site's own stories come first, then the Central CMS (when CENTRAL_CMS_URL is set).
+ */
+async function loadVisibleStory(slug: string): Promise<StoredStory | undefined> {
   const story = await getStoryBySlug(slug);
-  if (!story) return undefined;
-  if (story.status !== "published" && !(await isAdmin())) return undefined;
-  return story;
+  if (story && (story.status === "published" || (await isAdmin()))) return story;
+  return (await getCmsStory(slug)) ?? undefined;
 }
+
+const SITE_URL = "https://gulfsaasreview.com";
 
 export async function generateMetadata({
   params,
@@ -37,10 +44,13 @@ export async function generateMetadata({
   const story = await loadVisibleStory(slug);
   if (!story) return { title: "Story not found" };
 
-  const description = story.subtitle || story.excerpt;
+  const cms = isCmsStory(story) ? story.cms : undefined;
+  const description = cms ? cms.metaDescription : story.subtitle || story.excerpt;
   return {
-    title: story.title,
+    title: cms ? cms.seoTitle : story.title,
     description,
+    // A CMS article's canonical address is its page on this site, not the CMS's canonical_url.
+    ...(cms ? { alternates: { canonical: `${SITE_URL}${newsHref(story)}` } } : {}),
     openGraph: {
       type: "article",
       title: story.title,
@@ -100,6 +110,12 @@ function relatedTo(story: NewsArticle, latestNews: NewsArticle[], n = 3) {
   return picked;
 }
 
+/** "Gulf SaaS Review Staff" → "GS". */
+function initials(name: string) {
+  const words = name.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w));
+  return (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase();
+}
+
 const dropCap =
   "first-letter:float-left first-letter:mt-[0.06em] first-letter:mr-3 first-letter:font-display first-letter:text-[4.4em] first-letter:font-bold first-letter:leading-[0.8] first-letter:text-terracotta";
 
@@ -109,6 +125,7 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ slug
   if (!story) notFound();
   const { latestNews, mostRead } = await getNewsFeed();
   const isDraft = story.status !== "published";
+  const cms = isCmsStory(story) ? story.cms : undefined;
 
   const section = sectionLabel(story.categorySlug);
   const sectionHref = `/news?section=${story.categorySlug}`;
@@ -163,9 +180,19 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ slug
 
           <div className="mt-8 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-3">
-              <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-paper-2 ring-2 ring-sand ring-offset-2 ring-offset-paper">
-                <Image src={story.author.avatar} alt="" fill sizes="48px" className="object-cover" />
-              </span>
+              {cms ? (
+                // CMS articles have a byline but no author photo: show the desk's initials.
+                <span
+                  aria-hidden="true"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-terracotta font-display text-[0.95rem] font-bold text-white ring-2 ring-sand ring-offset-2 ring-offset-paper"
+                >
+                  {initials(story.author.name)}
+                </span>
+              ) : (
+                <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-paper-2 ring-2 ring-sand ring-offset-2 ring-offset-paper">
+                  <Image src={story.author.avatar} alt="" fill sizes="48px" className="object-cover" />
+                </span>
+              )}
               <p className="text-[0.9rem] leading-tight">
                 <span className="block font-semibold text-ink">By {story.author.name}</span>
                 <span className="text-ink-3">
@@ -205,6 +232,8 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ slug
         <div className="wrap grid grid-cols-1 gap-12 py-12 lg:grid-cols-12 lg:gap-10 lg:py-16">
           <div className="min-w-0 lg:col-span-7">
             <div className="prose-gsr mx-auto max-w-[66ch] lg:mx-0">
+              {cms && <CmsArticleBody blocks={cms.blocks} dropCap={dropCap} />}
+
               {paragraphs.map((p, idx) => (
                 <p key={idx} className={idx === 0 ? dropCap : undefined}>
                   {p}

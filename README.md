@@ -24,6 +24,17 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Central CMS articles
+
+Set `CENTRAL_CMS_URL` (see `.env.example`), for example `CENTRAL_CMS_URL=https://cms.example.com`, to show the articles the Central CMS has published for this site (CMS slug `gulf-saas-review`) alongside the site's own stories:
+
+- They appear, newest first, on the home page and in `/news`, and each has a page at `/news/<slug>`. When a slug exists in both places, the site's own story wins.
+- They never appear in `/admin` and are never written to `content/news.json`.
+- The variable is server-only. Unset, the site shows only its own stories. If the CMS is slow or down, pages wait at most about 3 seconds and fall back to the last good result, or to the site's own stories.
+- CMS categories map to news sections: Enterprise Software → Cloud & SaaS, Funding & Deals → FinTech, Product Launches → AI; anything else → Cloud & SaaS. A story is filed under a GCC country when its title or tags name exactly one, otherwise under GCC-wide. CMS articles use a bundled section photo, not a remote image.
+
+The code is in `src/lib/central-cms/` (`cms-client.ts` is copied unchanged from the Central CMS repo). Run its tests with `npm test`.
+
 ## Key Features
 - **SaaS Directory Index**: Single-line audit table for 50+ GCC business tools.
 - **ZATCA & UAE Tax Checkers**: Verified status for Phase 2 cryptographic e-invoicing and corporate tax readiness.

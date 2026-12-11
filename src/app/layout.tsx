@@ -68,6 +68,11 @@ export const metadata: Metadata = {
   },
 };
 
+// Every page carries the story search index, which includes Central CMS articles when CENTRAL_CMS_URL
+// is set, so static pages regenerate at most every 60 s. (The CMS client's own short cache means a
+// render may not call fetch, so its `revalidate: 60` alone can't be relied on to set this.)
+export const revalidate = 60;
+
 export default async function RootLayout({
   children,
 }: {

@@ -3,7 +3,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { NewsArticle } from "@/types";
-import { getNewsFeed, getPublishedStories, getStoryBySlug } from "@/lib/news-store";
+import { getLocalPublishedStories, getNewsFeed, getStoryBySlug } from "@/lib/news-store";
 import { isAdmin } from "@/lib/admin-auth";
 import { softwares, softwareLookup } from "@/data/software";
 import { sectionLabel, countryLabel, shortDate, newsHref } from "@/lib/news";
@@ -17,7 +17,8 @@ import { pad2 } from "@/lib/format";
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  return (await getPublishedStories()).map((a) => ({ slug: a.slug }));
+  // Local stories only: Central CMS stories render on demand so their 7-day expiry is honoured.
+  return (await getLocalPublishedStories()).map((a) => ({ slug: a.slug }));
 }
 
 /** Published stories are public; drafts are visible only to a logged-in admin (preview). */

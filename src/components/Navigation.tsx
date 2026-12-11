@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
@@ -25,11 +25,11 @@ function SearchIcon({ className = "h-4 w-4" }: { className?: string }) {
 }
 
 function useDateline() {
-  const [date, setDate] = useState("");
-  useEffect(() => {
-    setDate(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
-  }, []);
-  return date;
+  return useSyncExternalStore(
+    () => () => {},
+    () => new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+    () => ""
+  );
 }
 
 const searchHints = ["Odoo", "ZATCA e-invoicing", "payroll & WPS", "Arabic CRM", "Zoho vs HubSpot", "UAE VAT"];
@@ -95,7 +95,11 @@ export default function Navigation() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => setMenuOpen(false), [pathname]);
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    setMenuOpen(false);
+  }
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -197,12 +201,12 @@ export default function Navigation() {
           >
             Gulf SaaS <span className="text-sand">Review</span>
           </Link>
-          <ul className="-mx-1 flex flex-1 items-center gap-1 overflow-x-auto scrollbar-none text-[0.9rem] font-semibold">
+          <ul className="-mx-1 flex flex-1 items-center gap-1 overflow-x-auto scrollbar-none text-[0.9rem] font-semibold py-1">
             <li>
               <Link
                 href="/"
                 aria-current={pathname === "/" ? "page" : undefined}
-                className={`block whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${
+                className={`inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors ${
                   pathname === "/" ? "bg-sand text-ink" : "hover:bg-white/15"
                 }`}
               >
@@ -213,7 +217,7 @@ export default function Navigation() {
               <Link
                 href="/news"
                 aria-current={isActive("/news") ? "page" : undefined}
-                className={`block whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${
+                className={`inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors ${
                   isActive("/news") ? "bg-sand text-ink" : "hover:bg-white/15"
                 }`}
               >
@@ -224,7 +228,7 @@ export default function Navigation() {
               <li key={sec.slug}>
                 <Link
                   href={`/news?section=${sec.slug}`}
-                  className="block whitespace-nowrap rounded-full px-3 py-1.5 text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+                  className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full px-3.5 py-1.5 text-white/85 transition-colors hover:bg-white/15 hover:text-white"
                 >
                   {sec.label}
                 </Link>
@@ -238,7 +242,7 @@ export default function Navigation() {
                   <Link
                     href={l.href}
                     aria-current={active ? "page" : undefined}
-                    className={`block whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${
+                    className={`inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors ${
                       active ? "bg-sand text-ink" : "hover:bg-white/15"
                     }`}
                   >

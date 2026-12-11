@@ -1,16 +1,21 @@
 import React from "react";
 import Link from "next/link";
-import { softwares } from "@/data/software";
+import { getAllSoftware } from "@/lib/software-store";
 import { comparisons } from "@/data/comparisons";
 import { categories } from "@/data/categories";
 import { articles } from "@/data/articles";
 import Sadu from "@/components/Sadu";
 import { pad2 } from "@/lib/format";
 
-export const metadata = {
-  title: "About Us & Editorial Methodology | GulfSaasReview",
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "About Us & Editorial Methodology",
   description:
     "How GulfSaasReview evaluates business software for Saudi Arabia, the UAE and the GCC: regional compliance, Arabic support, local integrations and data residency.",
+  alternates: {
+    canonical: "/about",
+  },
 };
 
 const C = {
@@ -70,7 +75,8 @@ const dimensions = [
 
 const tagTone = ["tag-accent", "tag-teal", "tag-sand"];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const softwares = await getAllSoftware();
   const figures = [
     { k: "Products reviewed", v: String(softwares.length) },
     { k: "Comparisons", v: String(comparisons.length) },

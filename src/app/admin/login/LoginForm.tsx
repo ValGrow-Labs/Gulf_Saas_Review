@@ -9,6 +9,22 @@ export default function LoginForm() {
   return (
     <form action={formAction} className="mt-6 space-y-4">
       <div>
+        <label htmlFor="email" className="block text-[0.88rem] font-semibold">
+          Email
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          autoFocus
+          aria-invalid={Boolean(state.error)}
+          aria-describedby={state.error ? "login-error" : undefined}
+          className={`field mt-1.5 ${state.error ? "!border-terracotta" : ""}`}
+        />
+      </div>
+      <div>
         <label htmlFor="password" className="block text-[0.88rem] font-semibold">
           Password
         </label>
@@ -18,7 +34,6 @@ export default function LoginForm() {
           type="password"
           autoComplete="current-password"
           required
-          autoFocus
           aria-invalid={Boolean(state.error)}
           aria-describedby={state.error ? "login-error" : undefined}
           className={`field mt-1.5 ${state.error ? "!border-terracotta" : ""}`}

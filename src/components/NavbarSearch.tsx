@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
-import { softwares } from "@/data/software";
+import { useApp } from "@/context/AppContext";
 import Monogram from "./Monogram";
 
 const quickCategories = [
@@ -15,6 +15,7 @@ const quickCategories = [
 ];
 
 export default function NavbarSearch() {
+  const { softwares } = useApp();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
@@ -65,7 +66,7 @@ export default function NavbarSearch() {
         s.arabicSupport.toLowerCase().includes(cleanQuery)
       );
     });
-  }, [cleanQuery, activeCategory]);
+  }, [cleanQuery, activeCategory, softwares]);
 
   const shown = filtered.slice(0, cleanQuery ? 7 : 6);
 

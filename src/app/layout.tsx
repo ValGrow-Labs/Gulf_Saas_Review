@@ -8,6 +8,8 @@ import CompareTray from "@/components/CompareTray";
 import SearchModal from "@/components/SearchModal";
 import SiteChrome from "@/components/SiteChrome";
 import { getPublishedStories } from "@/lib/news-store";
+import { getAllSoftware } from "@/lib/software-store";
+import { SITE_URL } from "@/lib/site";
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
@@ -38,10 +40,12 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  viewportFit: "cover",
   themeColor: "#FFFCF6",
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Gulf SaaS Review — Business software and tech news from the Gulf",
     template: "%s — Gulf SaaS Review",
@@ -55,16 +59,49 @@ export const metadata: Metadata = {
     "ZATCA compliance software",
     "GCC cloud accounting",
     "Gulf software comparisons",
+    "Saudi HR software WPS Mudad",
+    "UAE Corporate Tax ERP",
   ],
   authors: [{ name: "Gulf SaaS Review editorial desk" }],
+  creator: "Gulf SaaS Review",
+  publisher: "Gulf SaaS Review",
+  alternates: {
+    canonical: "./",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
-    title: "Gulf SaaS Review",
+    title: "Gulf SaaS Review — Business software and tech news from the Gulf",
     description:
       "Independent reviews of business software for Saudi Arabia, the UAE and the GCC — tested for local tax, payroll and language rules.",
-    url: "https://gulfsaasreview.com",
+    url: "/",
     siteName: "Gulf SaaS Review",
     locale: "en_US",
     type: "website",
+    images: [
+      {
+        url: "/articles/uae-einvoicing-digital.jpg",
+        width: 1200,
+        height: 750,
+        alt: "Gulf SaaS Review — Regional enterprise software and technology news",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Gulf SaaS Review — Business software and tech news from the Gulf",
+    description:
+      "Independent reviews of business software for Saudi Arabia, the UAE and the GCC — tested for local tax, payroll and language rules.",
+    images: ["/articles/uae-einvoicing-digital.jpg"],
   },
 };
 
@@ -78,9 +115,42 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const searchStories = (await getPublishedStories()).map(({ id, slug, title, excerpt, tags, categorySlug, isoDate, publishedDate }) => ({
+  const [publishedStories, allSoftware] = await Promise.all([getPublishedStories(), getAllSoftware()]);
+  const searchStories = publishedStories.map(({ id, slug, title, excerpt, tags, categorySlug, isoDate, publishedDate }) => ({
     id, slug, title, excerpt, tags, categorySlug, isoDate, publishedDate,
   }));
+
+  const globalSchemas = [
+    {
+      "@context": "https://schema.org",
+      "@type": "NewsMediaOrganization",
+      "@id": "https://gulfsaasreview.com/#organization",
+      name: "Gulf SaaS Review",
+      url: "https://gulfsaasreview.com",
+      description:
+        "Independent evaluations, regional compliance audits, and business technology news from Saudi Arabia, the UAE, and the wider GCC.",
+      areaServed: ["Saudi Arabia", "United Arab Emirates", "Qatar", "Kuwait", "Bahrain", "Oman"],
+      knowsAbout: ["ZATCA Phase 2", "WPS", "Mudad", "UAE Corporate Tax", "Enterprise SaaS", "Cloud ERP"],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": "https://gulfsaasreview.com/#website",
+      name: "Gulf SaaS Review",
+      url: "https://gulfsaasreview.com",
+      publisher: {
+        "@id": "https://gulfsaasreview.com/#organization",
+      },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: "https://gulfsaasreview.com/reviews?q={search_term_string}",
+        },
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ];
 
   return (
     <html
@@ -88,6 +158,14 @@ export default async function RootLayout({
       className={`${bricolage.variable} ${hanken.variable} ${jetbrains.variable} ${readex.variable}`}
       data-scroll-behavior="smooth"
     >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(globalSchemas) }}
+        />
+      </head>
       <body className="min-h-dvh flex flex-col bg-paper text-ink font-sans antialiased overflow-x-clip">
         <a
           href="#main"
@@ -95,7 +173,7 @@ export default async function RootLayout({
         >
           Skip to content
         </a>
-        <AppProvider>
+        <AppProvider softwares={allSoftware}>
           <SiteChrome>
             <Navigation />
           </SiteChrome>

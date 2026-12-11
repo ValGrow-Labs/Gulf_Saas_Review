@@ -530,7 +530,7 @@ export default function StoryEditor({ story, options, notice }: Props) {
         <section className="card flex flex-wrap items-center justify-between gap-3 border-terracotta-soft p-5">
           <div>
             <h2 className="font-semibold">Delete this story</h2>
-            <p className="text-[0.84rem] text-ink-3">Removes it from the site and the CMS. This can&rsquo;t be undone.</p>
+            <p className="text-[0.84rem] text-ink-3">Removes it from the site and admin dashboard. This can&rsquo;t be undone.</p>
           </div>
           {confirmDelete ? (
             <form action={deleteStoryAction} className="flex items-center gap-2">

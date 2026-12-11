@@ -3,13 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { softwares } from "@/data/software";
+import { useApp } from "@/context/AppContext";
 import { comparisons } from "@/data/comparisons";
 import ComparisonMatrix from "@/components/ComparisonMatrix";
 import Monogram from "@/components/Monogram";
 import Sadu from "@/components/Sadu";
-
-const find = (slug: string | null) => (slug ? softwares.find((s) => s.slug === slug) ?? null : null);
 
 const C = {
   paper: "#FFFCF6",
@@ -20,9 +18,14 @@ const C = {
 
 export default function CompareClient() {
   const searchParams = useSearchParams();
+  const { softwares } = useApp();
+  const find = (slug: string | null) => (slug ? softwares.find((s) => s.slug === slug) ?? null : null);
 
-  const productA = find(searchParams.get("a"));
-  let productB = find(searchParams.get("b"));
+  const hasAnyParams = searchParams.has("a") || searchParams.has("b") || searchParams.has("c");
+
+  // Default to Zoho One vs QuickBooks Online if user lands on /compare without parameters
+  const productA = hasAnyParams ? find(searchParams.get("a")) : find("zoho-one");
+  let productB = hasAnyParams ? find(searchParams.get("b")) : find("quickbooks-online");
   if (productB && productB.slug === productA?.slug) productB = null;
   let productC = find(searchParams.get("c"));
   if (productC && (productC.slug === productA?.slug || productC.slug === productB?.slug)) productC = null;

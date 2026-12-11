@@ -5,12 +5,12 @@ import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { passwordMatches, startSession, endSession, requireAdmin, adminConfigured } from "@/lib/admin-auth";
+import { credentialsMatch, startSession, endSession, requireAdmin, adminConfigured } from "@/lib/admin-auth";
 import { readStories, writeStories, UPLOAD_DIR, type StoredStory } from "@/lib/news-store";
 import {
   categoryLabels,
   countryOptions,
-  softwareOptions,
+  listSoftwareOptions,
   listImages,
   listAuthors,
   listAvatars,
@@ -21,11 +21,14 @@ import {
 export type LoginState = { error?: string };
 
 export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  if (!adminConfigured()) return { error: "The admin is disabled. Set ADMIN_PASSWORD in .env.local and restart the server." };
+  if (!adminConfigured()) {
+    return { error: "The admin is disabled. Set ADMIN_EMAIL and ADMIN_PASSWORD in .env.local and restart the server." };
+  }
+  const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  // Small fixed delay blunts password guessing.
+  // Small fixed delay blunts credential guessing.
   await new Promise((r) => setTimeout(r, 400));
-  if (!passwordMatches(password)) return { error: "That password is not correct." };
+  if (!credentialsMatch(email, password)) return { error: "Invalid email or password." };
   await startSession();
   redirect("/admin/stories");
 }
@@ -119,7 +122,7 @@ export async function saveStoryAction(_prev: StoryFormState, formData: FormData)
     .map((t) => t.trim())
     .filter(Boolean)
     .slice(0, 8);
-  const validSoftware = new Set(softwareOptions.map((o) => o.value));
+  const validSoftware = new Set((await listSoftwareOptions()).map((o) => o.value));
   const relatedSoftwareSlugs = formData
     .getAll("relatedSoftwareSlugs")
     .map(String)

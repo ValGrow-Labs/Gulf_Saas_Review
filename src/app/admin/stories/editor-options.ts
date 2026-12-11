@@ -1,7 +1,7 @@
 import {
   sectionOptions,
   countryOptions,
-  softwareOptions,
+  listSoftwareOptions,
   listAuthors,
   listAvatars,
   listImages,
@@ -9,11 +9,16 @@ import {
 import type { EditorOptions } from "./StoryEditor";
 
 export async function loadEditorOptions(): Promise<EditorOptions> {
-  const [authors, avatars, images] = await Promise.all([listAuthors(), listAvatars(), listImages()]);
+  const [software, authors, avatars, images] = await Promise.all([
+    listSoftwareOptions(),
+    listAuthors(),
+    listAvatars(),
+    listImages(),
+  ]);
   return {
     sections: sectionOptions,
     countries: countryOptions,
-    software: softwareOptions,
+    software,
     authors,
     avatars,
     images,

@@ -24,6 +24,7 @@ const columns = [
       { label: "About & method", href: "/about" },
       { label: "Submit a product", href: "/contact?type=vendor" },
       { label: "Contact", href: "/contact" },
+      { label: "Admin dashboard", href: "/admin" },
     ],
   },
 ];
@@ -45,7 +46,7 @@ export default function Footer() {
             <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-7 lg:pl-10">
               {columns.map((col) => (
                 <div key={col.title}>
-                  <h2 className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-sand">{col.title}</h2>
+                  <h3 className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-sand">{col.title}</h3>
                   <ul className="mt-4 space-y-2.5">
                     {col.links.map((l) => (
                       <li key={l.href}>
@@ -70,8 +71,8 @@ export default function Footer() {
             <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <li><Link href="/privacy" className="hover:text-paper transition-colors">Privacy</Link></li>
               <li><Link href="/terms" className="hover:text-paper transition-colors">Terms</Link></li>
-              <li><a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:text-paper transition-colors">LinkedIn ↗</a></li>
-              <li><a href="https://x.com" target="_blank" rel="noopener noreferrer" className="hover:text-paper transition-colors">X ↗</a></li>
+              <li><a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="Gulf SaaS Review on LinkedIn (opens in a new tab)" className="hover:text-paper transition-colors">LinkedIn ↗</a></li>
+              <li><a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="Gulf SaaS Review on X (opens in a new tab)" className="hover:text-paper transition-colors">X ↗</a></li>
             </ul>
           </div>
         </div>

@@ -6,7 +6,7 @@ import type { NewsArticle } from "@/types";
 import { getNewsFeed, getOwnPublishedStories, getStoryBySlug, type StoredStory } from "@/lib/news-store";
 import { getCmsStory, isCmsStory } from "@/lib/central-cms/stories";
 import { isAdmin } from "@/lib/admin-auth";
-import { softwares, softwareLookup } from "@/data/software";
+import { getAllSoftware, getSoftwareLookup } from "@/lib/software-store";
 import { sectionLabel, countryLabel, shortDate, newsHref } from "@/lib/news";
 import ShareButtons from "@/components/ShareButtons";
 import Monogram from "@/components/Monogram";
@@ -33,8 +33,6 @@ async function loadVisibleStory(slug: string): Promise<StoredStory | undefined> 
   return (await getCmsStory(slug)) ?? undefined;
 }
 
-const SITE_URL = "https://gulfsaasreview.com";
-
 export async function generateMetadata({
   params,
 }: {
@@ -46,20 +44,38 @@ export async function generateMetadata({
 
   const cms = isCmsStory(story) ? story.cms : undefined;
   const description = cms ? cms.metaDescription : story.subtitle || story.excerpt;
+  // Every story's canonical address is its page on this site (resolved against metadataBase);
+  // for a Central CMS article that means not the CMS's canonical_url.
+  const canonicalUrl = `/news/${story.slug}`;
+  const isPublished = story.status === "published";
+
   return {
     title: cms ? cms.seoTitle : story.title,
     description,
-    // A CMS article's canonical address is its page on this site, not the CMS's canonical_url.
-    ...(cms ? { alternates: { canonical: `${SITE_URL}${newsHref(story)}` } } : {}),
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    robots: isPublished
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
     openGraph: {
       type: "article",
+      siteName: "Gulf SaaS Review",
+      locale: "en_US",
       title: story.title,
       description,
+      url: canonicalUrl,
       publishedTime: story.isoDate,
       authors: [story.author.name],
       section: sectionLabel(story.categorySlug),
       tags: story.tags,
-      images: [{ url: story.featuredImage, alt: story.imageCaption ?? "" }],
+      images: [{ url: story.featuredImage, alt: story.imageCaption ?? story.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: story.title,
+      description,
+      images: [story.featuredImage],
     },
   };
 }
@@ -123,7 +139,11 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ slug
   const { slug } = await params;
   const story = await loadVisibleStory(slug);
   if (!story) notFound();
-  const { latestNews, mostRead } = await getNewsFeed();
+  const [{ latestNews, mostRead }, softwares, softwareLookup] = await Promise.all([
+    getNewsFeed(),
+    getAllSoftware(),
+    getSoftwareLookup(),
+  ]);
   const isDraft = story.status !== "published";
   const cms = isCmsStory(story) ? story.cms : undefined;
 
@@ -137,8 +157,73 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ slug
   const related = relatedTo(story, latestNews);
   const popular = mostRead.filter((a) => a.id !== story.id).slice(0, 5);
 
+  const newsArticleSchema = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: story.title,
+    description: story.subtitle || story.excerpt,
+    image: [`https://gulfsaasreview.com${story.featuredImage}`],
+    datePublished: story.isoDate || story.publishedDate,
+    dateModified: story.updatedAt || story.isoDate || story.publishedDate,
+    author: [
+      {
+        "@type": "Person",
+        name: story.author.name,
+        jobTitle: story.author.role,
+      },
+    ],
+    publisher: {
+      "@type": "NewsMediaOrganization",
+      name: "Gulf SaaS Review",
+      url: "https://gulfsaasreview.com",
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `https://gulfsaasreview.com/news/${story.slug}`,
+    },
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: "https://gulfsaasreview.com",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "News",
+        item: "https://gulfsaasreview.com/news",
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: section,
+        item: `https://gulfsaasreview.com${sectionHref}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 4,
+        name: story.title,
+        item: `https://gulfsaasreview.com/news/${story.slug}`,
+      },
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(newsArticleSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       {isDraft && (
         <div role="status" className="bg-sand">
           <div className="wrap flex flex-wrap items-center justify-between gap-3 py-2.5 text-[0.88rem] font-semibold text-ink">
@@ -190,7 +275,7 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ slug
                 </span>
               ) : (
                 <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-paper-2 ring-2 ring-sand ring-offset-2 ring-offset-paper">
-                  <Image src={story.author.avatar} alt="" fill sizes="48px" className="object-cover" />
+                  <Image src={story.author.avatar} alt={story.author.name} fill sizes="48px" className="object-cover" />
                 </span>
               )}
               <p className="text-[0.9rem] leading-tight">
@@ -210,7 +295,7 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ slug
             <div className="media relative aspect-[16/10] !rounded-[28px] sm:aspect-[21/9]">
               <Image
                 src={story.featuredImage}
-                alt={story.imageCaption ?? ""}
+                alt={story.imageCaption ?? story.title}
                 fill
                 priority
                 sizes="(min-width: 1536px) 1440px, 100vw"
@@ -349,7 +434,7 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ slug
                     <article className="group">
                       <Link href={newsHref(s)} className="grid grid-cols-[1fr_104px] items-start gap-4 md:block">
                         <div className="media order-2 aspect-[4/3] !bg-terracotta-deep md:mb-5">
-                          <Image src={s.featuredImage} alt="" fill sizes="(min-width: 768px) 420px, 104px" className="object-cover" />
+                          <Image src={s.featuredImage} alt={s.imageCaption || s.title} fill loading="lazy" sizes="(min-width: 768px) 420px, 104px" className="object-cover" />
                         </div>
                         <div className="order-1 min-w-0">
                           <Kicker story={s} tone="onColor" />

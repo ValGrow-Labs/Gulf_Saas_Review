@@ -3,9 +3,9 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { softwares } from "@/data/software";
 import { categories } from "@/data/categories";
-import type { Country } from "@/types";
+import { useApp } from "@/context/AppContext";
+import type { Country, Software } from "@/types";
 import SoftwareCard from "@/components/SoftwareCard";
 import Monogram from "@/components/Monogram";
 import ScoreDial from "@/components/ScoreDial";
@@ -45,11 +45,14 @@ const hasArabic = (level: string) =>
  * the directory on the query string resets local state whenever the URL
  * changes — e.g. a new search from the navbar while already on /reviews.
  */
-export default function ReviewsClient() {
+export default function ReviewsClient({ softwares: initialSoftwares }: { softwares?: Software[] }) {
   const searchParams = useSearchParams();
+  const { softwares: ctxSoftwares } = useApp();
+  const softwares = initialSoftwares ?? ctxSoftwares;
   return (
     <ReviewsDirectory
       key={searchParams.toString()}
+      softwares={softwares}
       initialQuery={searchParams.get("q") || ""}
       initialCategory={searchParams.get("category") || "all"}
       initialCountry={searchParams.get("country") || "all"}
@@ -59,11 +62,13 @@ export default function ReviewsClient() {
 }
 
 function ReviewsDirectory({
+  softwares,
   initialQuery,
   initialCategory,
   initialCountry,
   initialArabic,
 }: {
+  softwares: Software[];
   initialQuery: string;
   initialCategory: string;
   initialCountry: string;
@@ -122,7 +127,7 @@ function ReviewsDirectory({
         if (sortBy === "name") return a.name.localeCompare(b.name);
         return 0;
       });
-  }, [searchQuery, selectedCategory, selectedCountry, arabicOnly, selectedPricing, sortBy]);
+  }, [softwares, searchQuery, selectedCategory, selectedCountry, arabicOnly, selectedPricing, sortBy]);
 
   const hasActiveFilters =
     searchQuery !== "" ||

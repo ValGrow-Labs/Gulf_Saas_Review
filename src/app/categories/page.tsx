@@ -1,15 +1,38 @@
 import React from "react";
 import Link from "next/link";
 import { categories } from "@/data/categories";
-import { softwares } from "@/data/software";
+import { getAllSoftware } from "@/lib/software-store";
 import Monogram from "@/components/Monogram";
 import Sadu from "@/components/Sadu";
 import { pad2 } from "@/lib/format";
 
-export const metadata = {
-  title: "Software Categories for Gulf Businesses | GulfSaasReview",
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Software Categories for Gulf Businesses",
   description:
     "Browse software categories tailored for Middle Eastern enterprises, startups, and SMBs: Accounting, CRM, HR & Payroll, ERP, Project Management, and E-commerce.",
+  alternates: {
+    canonical: "/categories",
+  },
+  openGraph: {
+    title: "Software Categories for Gulf Businesses — Gulf SaaS Review",
+    description:
+      "Browse software categories tailored for Middle Eastern enterprises, startups, and SMBs: Accounting, CRM, HR & Payroll, ERP, Project Management, and E-commerce.",
+    url: "/categories",
+    images: [
+      {
+        url: "/articles/uae-einvoicing-digital.jpg",
+        alt: "Gulf Software Categories",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Software Categories for Gulf Businesses",
+    description:
+      "Browse software categories tailored for Middle Eastern enterprises, startups, and SMBs: Accounting, CRM, HR & Payroll, ERP, Project Management, and E-commerce.",
+  },
 };
 
 const C = {
@@ -64,11 +87,53 @@ const tones = [
   },
 ] as const;
 
-export default function CategoriesPage() {
+const categoriesPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Software Categories for Gulf Businesses",
+  description:
+    "Browse software categories tailored for Middle Eastern enterprises, startups, and SMBs: Accounting, CRM, HR & Payroll, ERP, Project Management, and E-commerce.",
+  url: "https://gulfsaasreview.com/categories",
+  publisher: {
+    "@type": "Organization",
+    name: "Gulf SaaS Review",
+    url: "https://gulfsaasreview.com",
+  },
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: "https://gulfsaasreview.com",
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Categories",
+      item: "https://gulfsaasreview.com/categories",
+    },
+  ],
+};
+
+export default async function CategoriesPage() {
+  const softwares = await getAllSoftware();
   const tracked = categories.reduce((sum, c) => sum + c.count, 0);
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(categoriesPageSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       {/* ------------------------------------------------ Hero */}
       <section className="wrap pt-10 pb-14 lg:pt-16 lg:pb-20">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
